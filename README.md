@@ -112,14 +112,14 @@ later, and skip any sign-in you don't need.
 | --- | --- | --- |
 | **Open WebUI** | Your self-hosted server | Full feature set: chats, folders, notes, channels, workspace, tools, web search, image generation |
 | **LibreChat** (beta) | Your self-hosted server | Synced chats, agents and model specs, web search, code, MCP tools with approvals, prompts, memories, shared links |
-| **Direct** | OpenAI-compatible, Ollama, OpenRouter | Talk straight to a provider or a model on your own machine. No Open WebUI account required |
+| **Direct** | OpenAI-compatible, Ollama, OpenRouter, AI/ML API | Talk straight to a provider or a model on your own machine. No Open WebUI account required |
 | **Apple On-Device** | Apple Intelligence | Run Apple's local model offline on eligible iOS 26 devices without an API key |
 | **Apple PCC** | Apple Private Cloud Compute | Use Apple's private cloud model on eligible iOS 27 devices without an API key |
 | **Hermes** | Your self-hosted agent | An agent that runs tools, asks before sensitive steps, and works on a schedule |
 
 **Direct connections** cover OpenAI-compatible endpoints (Chat Completions or
-Responses), LM Studio, Azure-style API versions, native Ollama, and first-party
-OpenRouter. Bring an API key, or skip it for a local endpoint that doesn't want
+Responses), LM Studio, Azure-style API versions, native Ollama, first-party
+OpenRouter, and an AI/ML API preset. Bring an API key, or skip it for a local endpoint that doesn't want
 one. Keys and custom headers stay in platform secure storage. Direct
 connections you configured on an Open WebUI server before 0.13.4 come along
 automatically. Open WebUI 0.13.4 moved direct connections to Tether, its

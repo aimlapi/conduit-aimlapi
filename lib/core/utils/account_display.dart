@@ -104,6 +104,7 @@ String directProviderName(
 ) {
   if (profile.adapterKey == kOllamaAdapterKey) return l10n.ollama;
   if (profile.isOpenRouter) return l10n.openRouterProviderName;
+  if (profile.isAimlApi) return l10n.aimlApiProviderName;
   return l10n.openAICompatible;
 }
 

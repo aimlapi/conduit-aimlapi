@@ -152,6 +152,18 @@ final class OpenAiCompatibleAdapter implements DirectProviderAdapter {
       final seen = <String>{};
       for (final item in raw) {
         final map = item is Map ? item.cast<String, dynamic>() : null;
+        // AI/ML API lists every model it serves (images, video, speech,
+        // embeddings, Anthropic Messages...) in one catalog, often with the
+        // same id under several endpoint types. Keep only Chat Completions
+        // entries before de-duplicating ids.
+        if (profile.isAimlApi &&
+            map?['type'] != null &&
+            map!['type'] != kAimlApiChatCompletionsModelType) {
+          continue;
+        }
+        final aimlApiInfo = profile.isAimlApi && map?['info'] is Map
+            ? (map!['info'] as Map)
+            : null;
         final id = (map == null ? item : map['id'] ?? map['model'])
             ?.toString()
             .trim();
@@ -197,8 +209,10 @@ final class OpenAiCompatibleAdapter implements DirectProviderAdapter {
         models.add(
           DirectRemoteModel(
             id: sdkModel.id,
-            name: (map?['name'] ?? map?['display_name'])?.toString(),
-            description: map?['description']?.toString(),
+            name: (map?['name'] ?? map?['display_name'] ?? aimlApiInfo?['name'])
+                ?.toString(),
+            description: (map?['description'] ?? aimlApiInfo?['description'])
+                ?.toString(),
             // The protocol supports image content even when a provider's
             // catalog omits modalities (as LM Studio catalogs often do).
             isMultimodal: hasAdvertisedModalities ? advertisedMultimodal : true,

@@ -763,6 +763,94 @@ void main() {
     );
   });
 
+  test('AI/ML API discovery keeps only Chat Completions models', () async {
+    final http = _QueuedAdapter([
+      _Reply.json({
+        'object': 'list',
+        'data': [
+          {
+            'id': 'vendor/image-model',
+            'type': 'openai/image-generations',
+            'info': {'name': 'Image Model'},
+          },
+          {
+            'id': 'vendor/chat-model',
+            'type': 'anthropic/messages',
+            'info': {'name': 'Chat Model (Messages)'},
+          },
+          {
+            'id': 'vendor/chat-model',
+            'type': 'openai/chat-completions',
+            'info': {'name': 'Chat Model', 'description': 'A chat model.'},
+          },
+          {'id': 'vendor/embedding', 'type': 'openai/embeddings'},
+          {'id': 'vendor/other-chat', 'type': 'openai/chat-completions'},
+        ],
+      }),
+    ]);
+    final adapter = OpenAiCompatibleAdapter(
+      dioFactory: (_) => _dio(http),
+      closeClients: false,
+    );
+
+    final models = await adapter.listModels(
+      _openAiProfile(baseUrl: kAimlApiBaseUrl),
+    );
+
+    expect(models.map((model) => model.id), [
+      'vendor/chat-model',
+      'vendor/other-chat',
+    ]);
+    expect(models.first.name, 'Chat Model');
+    expect(models.first.description, 'A chat model.');
+    final request = http.requests.single;
+    expect(request.uri.toString(), 'https://api.aimlapi.com/v1/models');
+    expect(request.headers['Authorization'], 'Bearer secret');
+  });
+
+  test('other OpenAI-compatible catalogs ignore AI/ML API types', () async {
+    final http = _QueuedAdapter([
+      _Reply.json({
+        'data': [
+          {'id': 'vendor/image-model', 'type': 'openai/image-generations'},
+          {'id': 'vendor/chat-model', 'type': 'openai/chat-completions'},
+        ],
+      }),
+    ]);
+    final adapter = OpenAiCompatibleAdapter(
+      dioFactory: (_) => _dio(http),
+      closeClients: false,
+    );
+
+    final models = await adapter.listModels(
+      _openAiProfile(baseUrl: 'https://api.aimlapi.com.evil.test/v1'),
+    );
+
+    expect(models.map((model) => model.id), [
+      'vendor/image-model',
+      'vendor/chat-model',
+    ]);
+  });
+
+  test('AI/ML API key is not replayed to a redirect target', () async {
+    final http = _QueuedAdapter([
+      _Reply.json({'error': 'moved'}, statusCode: 302),
+      _Reply.json({'data': <Object>[]}),
+    ]);
+    final adapter = OpenAiCompatibleAdapter(
+      dioFactory: (_) => _dio(http),
+      closeClients: false,
+    );
+
+    await expectLater(
+      adapter.listModels(_openAiProfile(baseUrl: kAimlApiBaseUrl)),
+      throwsA(anything),
+    );
+    expect(http.requests.map((request) => request.uri.host), [
+      'api.aimlapi.com',
+    ]);
+  });
+
   test('non-OpenRouter discovery keeps batch-suffixed model ids', () async {
     final http = _QueuedAdapter([
       _Reply.json({

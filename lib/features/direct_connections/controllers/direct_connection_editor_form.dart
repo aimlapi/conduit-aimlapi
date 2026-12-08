@@ -74,6 +74,7 @@ final class DirectConnectionEditorForm extends ChangeNotifier {
   DirectHeaderValidationError? get headerError => headers.error;
   bool get isOllama => adapterKey == kOllamaAdapterKey;
   bool get isOpenRouter => providerPreset == kOpenRouterProviderPreset;
+  bool get isAimlApi => providerPreset == kAimlApiProviderPreset;
   DirectConnectionEditorPolicy get policy => mode.policy;
   bool get canSelectApiKeyHeader => policy.allowsApiKeyHeader && !isOpenRouter;
   bool get canSelectNoAuthentication =>
@@ -127,6 +128,8 @@ final class DirectConnectionEditorForm extends ChangeNotifier {
       _adapterKey = profile.adapterKey;
       _providerPreset = profile.isOpenRouter
           ? kOpenRouterProviderPreset
+          : profile.isAimlApi
+          ? kAimlApiProviderPreset
           : profile.adapterKey;
       _openAiApiMode = profile.openAiApiMode;
       _authentication =
@@ -159,6 +162,7 @@ final class DirectConnectionEditorForm extends ChangeNotifier {
     String value, {
     required String ollamaDefaultName,
     required String openRouterDefaultName,
+    required String aimlApiDefaultName,
   }) {
     if (providerPreset == value) return;
     _providerPreset = value;
@@ -172,16 +176,19 @@ final class DirectConnectionEditorForm extends ChangeNotifier {
       baseUrl.text = switch (value) {
         kOllamaAdapterKey => 'https://ollama.com',
         kOpenRouterProviderPreset => kOpenRouterApiBaseUrl,
+        kAimlApiProviderPreset => kAimlApiBaseUrl,
         _ => 'https://api.openai.com/v1',
       };
       _followBaseUrlApiMode();
       if (mode.isNew &&
           (name.text == defaultName ||
               name.text == ollamaDefaultName ||
-              name.text == openRouterDefaultName)) {
+              name.text == openRouterDefaultName ||
+              name.text == aimlApiDefaultName)) {
         name.text = switch (value) {
           kOllamaAdapterKey => ollamaDefaultName,
           kOpenRouterProviderPreset => openRouterDefaultName,
+          kAimlApiProviderPreset => aimlApiDefaultName,
           _ => defaultName,
         };
       }

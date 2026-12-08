@@ -6336,6 +6336,10 @@
   "@openRouterProviderName": {
     "description": "Provider name used by the OpenRouter connection preset."
   },
+  "aimlApiProviderName": "AI/ML API",
+  "@aimlApiProviderName": {
+    "description": "Provider name used by the AI/ML API connection preset."
+  },
   "ollamaCloudDefaultName": "Ollama Cloud",
   "@ollamaCloudDefaultName": {
     "description": "Default connection name and field hint for Ollama Cloud."
@@ -6469,6 +6473,14 @@
   "directOpenRouterBaseUrlDescription": "Używa Twojego klucza API OpenRouter, uwierzytelnionego katalogu modeli i narzędzi zarządzanych przez Conduit.",
   "@directOpenRouterBaseUrlDescription": {
     "description": "Help text shown below the OpenRouter direct connection base URL."
+  },
+  "directAimlApiUrlInvalid": "Użyj głównego adresu HTTPS /v1 AI/ML API (api.aimlapi.com).",
+  "@directAimlApiUrlInvalid": {
+    "description": "Validation error shown when an AI/ML API direct connection does not use its API root."
+  },
+  "directAimlApiBaseUrlDescription": "Połącz za pomocą klucza AI/ML API.",
+  "@directAimlApiBaseUrlDescription": {
+    "description": "Help text shown below the AI/ML API direct connection base URL."
   },
   "directOpenRouterChatCompletionsDescription": "Chat Completions jest używane do natywnego wyszukiwania w sieci, generowania obrazów, analizy PDF i wielokrotnego użytku adnotacji PDF.",
   "@directOpenRouterChatCompletionsDescription": {

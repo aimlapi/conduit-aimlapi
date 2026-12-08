@@ -30,6 +30,35 @@ void main() {
         .isFalse();
   });
 
+  test('AI/ML API identity requires its exact HTTPS API root', () {
+    check(isAimlApiBaseUrl(kAimlApiBaseUrl)).isTrue();
+    check(isAimlApiBaseUrl('https://API.aimlapi.com/v1/')).isTrue();
+    check(isAimlApiBaseUrl('https://api.aimlapi.com/v1/extra')).isFalse();
+    check(isAimlApiBaseUrl('http://api.aimlapi.com/v1')).isFalse();
+    check(isAimlApiBaseUrl('https://aimlapi.com/v1')).isFalse();
+    check(isAimlApiBaseUrl('https://api.aimlapi.com.evil.test/v1')).isFalse();
+    check(isAimlApiBaseUrl('https://evil.test/api.aimlapi.com/v1')).isFalse();
+    check(isAimlApiBaseUrl('https://user:pass@api.aimlapi.com/v1')).isFalse();
+    check(isAimlApiBaseUrl('https://api.aimlapi.com/v1?key=leak')).isFalse();
+    check(isAimlApiBaseUrl('https://api.aimlapi.com/v1#fragment')).isFalse();
+    check(isAimlApiBaseUrl('https://api.aimlapi.com:8443/v1')).isFalse();
+
+    DirectConnectionProfile profile(String adapterKey, String baseUrl) =>
+        DirectConnectionProfile(
+          id: 'aimlapi',
+          name: 'AI/ML API',
+          adapterKey: adapterKey,
+          baseUrl: baseUrl,
+        );
+    check(profile(kOpenAiCompatibleAdapterKey, kAimlApiBaseUrl).isAimlApi)
+        .isTrue();
+    check(profile(kOllamaAdapterKey, kAimlApiBaseUrl).isAimlApi).isFalse();
+    check(profile(kOpenAiCompatibleAdapterKey, 'https://api.test/v1').isAimlApi)
+        .isFalse();
+    check(profile(kOpenAiCompatibleAdapterKey, kAimlApiBaseUrl).isOpenRouter)
+        .isFalse();
+  });
+
   test('OpenAI platform identity is bound to its HTTPS API hosts', () {
     check(isOpenAiPlatformBaseUrl('https://api.openai.com/v1')).isTrue();
     check(isOpenAiPlatformBaseUrl('https://eu.api.openai.com/v1')).isTrue();

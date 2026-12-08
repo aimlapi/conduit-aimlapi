@@ -20,6 +20,7 @@ void main() {
       kOllamaAdapterKey,
       ollamaDefaultName: 'Ollama Cloud',
       openRouterDefaultName: 'OpenRouter',
+      aimlApiDefaultName: 'AI/ML API',
     );
 
     check(editor.form.adapterKey).equals(kOllamaAdapterKey);
@@ -35,6 +36,71 @@ void main() {
     check(result.errors.hasAny).isFalse();
     check(result.profile).isNotNull();
     check(result.profile!.adapterKey).equals(kOllamaAdapterKey);
+  });
+
+  test('AI/ML API preset fills its API root and needs a bearer key', () {
+    final editor = _EditorHarness();
+    addTearDown(editor.dispose);
+    final form = editor.form;
+    form.hydrate(null);
+
+    form.selectProviderPreset(
+      kAimlApiProviderPreset,
+      ollamaDefaultName: 'Ollama Cloud',
+      openRouterDefaultName: 'OpenRouter',
+      aimlApiDefaultName: 'AI/ML API',
+    );
+
+    check(form.isAimlApi).isTrue();
+    check(form.adapterKey).equals(kOpenAiCompatibleAdapterKey);
+    check(form.name.text).equals('AI/ML API');
+    check(form.baseUrl.text).equals(kAimlApiBaseUrl);
+    check(form.authentication).equals(DirectAuthenticationMode.bearer);
+    check(form.openAiApiMode).equals(DirectOpenAiApiMode.chatCompletions);
+
+    var result = form.buildDraft(
+      validateFields: true,
+      openWebUiFallbackName: 'Open WebUI connection',
+    );
+    check(result.errors.apiKey)
+        .equals(DirectDraftValidationIssue.apiKeyRequired);
+
+    // The key must never be saved against a look-alike host.
+    form.apiKey.text = 'test-key';
+    form.baseUrl.text = 'https://api.aimlapi.com.evil.test/v1';
+    result = form.buildDraft(
+      validateFields: true,
+      openWebUiFallbackName: 'Open WebUI connection',
+    );
+    check(result.profile).isNull();
+    check(result.errors.url)
+        .equals(DirectDraftValidationIssue.invalidAimlApiUrl);
+
+    form.baseUrl.text = kAimlApiBaseUrl;
+    result = form.buildDraft(
+      validateFields: true,
+      openWebUiFallbackName: 'Open WebUI connection',
+    );
+    check(result.errors.hasAny).isFalse();
+    check(result.profile!.isAimlApi).isTrue();
+    check(result.profile!.apiKeyAuthMode).equals(DirectApiKeyAuthMode.bearer);
+  });
+
+  test('a saved AI/ML API connection opens on its preset', () {
+    final editor = _EditorHarness(isNew: false);
+    addTearDown(editor.dispose);
+    editor.form.hydrate(
+      DirectConnectionProfile(
+        id: 'profile',
+        name: 'Mine',
+        adapterKey: kOpenAiCompatibleAdapterKey,
+        baseUrl: kAimlApiBaseUrl,
+        apiKey: 'test-key',
+      ),
+    );
+
+    check(editor.form.providerPreset).equals(kAimlApiProviderPreset);
+    check(editor.form.name.text).equals('Mine');
   });
 
   test(
@@ -63,6 +129,7 @@ void main() {
         value,
         ollamaDefaultName: 'Ollama Cloud',
         openRouterDefaultName: 'OpenRouter',
+        aimlApiDefaultName: 'AI/ML API',
       );
       preset(kOpenRouterProviderPreset);
       check(form.openAiApiMode).equals(DirectOpenAiApiMode.chatCompletions);

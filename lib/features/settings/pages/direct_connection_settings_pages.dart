@@ -756,6 +756,7 @@ class DirectConnectionSettingsPages extends SettingsPageModule {
           value,
           ollamaDefaultName: l10n.ollamaCloudDefaultName,
           openRouterDefaultName: l10n.openRouterProviderName,
+          aimlApiDefaultName: l10n.aimlApiProviderName,
         );
         // Its address, name and sign-in follow the kind of provider.
         await _applyEditor(l10n, key, editor);

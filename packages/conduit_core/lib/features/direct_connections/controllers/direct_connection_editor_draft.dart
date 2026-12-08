@@ -150,12 +150,14 @@ enum DirectDraftValidationIssue {
   nameRequired,
   invalidUrl,
   invalidOpenRouterUrl,
+  invalidAimlApiUrl,
   credentialsReentryRequired,
   apiKeyRequired,
   unsupportedAuthentication,
 }
 
 const String kOpenRouterProviderPreset = 'openrouter';
+const String kAimlApiProviderPreset = 'aimlapi';
 
 List<String> parseDirectManualModelIds(String source) {
   final seen = <String>{};
@@ -316,6 +318,7 @@ final class DirectConnectionDraft {
   final Map<String, String> customHeaders;
 
   bool get isOpenRouter => providerPreset == kOpenRouterProviderPreset;
+  bool get isAimlApi => providerPreset == kAimlApiProviderPreset;
 
   bool get originChanged => directConnectionOriginChanged(
     savedProfile: savedProfile,
@@ -346,6 +349,8 @@ final class DirectConnectionDraft {
       urlIssue = DirectDraftValidationIssue.invalidUrl;
     } else if (isOpenRouter && !isOpenRouterApiBaseUrl(normalizedBaseUrl)) {
       urlIssue = DirectDraftValidationIssue.invalidOpenRouterUrl;
+    } else if (isAimlApi && !isAimlApiBaseUrl(normalizedBaseUrl)) {
+      urlIssue = DirectDraftValidationIssue.invalidAimlApiUrl;
     } else if (!originBoundSecretsReviewed) {
       urlIssue = DirectDraftValidationIssue.credentialsReentryRequired;
     }

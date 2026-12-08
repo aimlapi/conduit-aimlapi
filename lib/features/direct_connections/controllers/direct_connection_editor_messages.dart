@@ -38,6 +38,7 @@ String? directDraftValidationMessage(
   DirectDraftValidationIssue.invalidUrl => l10n.directConnectionUrlInvalid,
   DirectDraftValidationIssue.invalidOpenRouterUrl =>
     l10n.directOpenRouterUrlInvalid,
+  DirectDraftValidationIssue.invalidAimlApiUrl => l10n.directAimlApiUrlInvalid,
   DirectDraftValidationIssue.credentialsReentryRequired =>
     l10n.directConnectionCredentialsReentryRequired,
   DirectDraftValidationIssue.apiKeyRequired =>

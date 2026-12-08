@@ -787,6 +787,10 @@ List<NativeSheetOptionConfig> _providerOptions(
       id: kOpenRouterProviderPreset,
       label: l10n.openRouterProviderName,
     ),
+    NativeSheetOptionConfig(
+      id: kAimlApiProviderPreset,
+      label: l10n.aimlApiProviderName,
+    ),
     NativeSheetOptionConfig(id: kOllamaAdapterKey, label: l10n.ollama),
   ];
   if (options.any((option) => option.id == form.providerPreset)) {
@@ -966,6 +970,8 @@ NativeSheetDetailConfig buildDirectConnectionEditorPage(
             l10n.ollamaCloudBaseUrlDescription
           else if (form.isOpenRouter)
             l10n.directOpenRouterBaseUrlDescription
+          else if (form.isAimlApi)
+            l10n.directAimlApiBaseUrlDescription
           else
             l10n.directBaseUrlDescription,
           if (form.authentication == DirectAuthenticationMode.bearer &&
@@ -987,6 +993,8 @@ NativeSheetDetailConfig buildDirectConnectionEditorPage(
                   ? l10n.ollamaCloudDefaultName
                   : form.isOpenRouter
                   ? l10n.openRouterProviderName
+                  : form.isAimlApi
+                  ? l10n.aimlApiProviderName
                   : l10n.directDefaultConnectionName,
               disabled: locked,
             ),
@@ -1000,6 +1008,8 @@ NativeSheetDetailConfig buildDirectConnectionEditorPage(
                 ? l10n.ollamaCloudBaseUrlHint
                 : form.isOpenRouter
                 ? kOpenRouterApiBaseUrl
+                : form.isAimlApi
+                ? kAimlApiBaseUrl
                 : 'https://api.openai.com/v1',
             keyboard: NativeSheetKeyboard.url,
             disabled: locked,

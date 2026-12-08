@@ -6008,6 +6008,10 @@
   "@openRouterProviderName": {
     "description": "Provider name used by the OpenRouter connection preset."
   },
+  "aimlApiProviderName": "AI/ML API",
+  "@aimlApiProviderName": {
+    "description": "Provider name used by the AI/ML API connection preset."
+  },
   "ollamaCloudDefaultName": "Ollama Cloud",
   "@ollamaCloudDefaultName": {
     "description": "Default connection name and field hint for Ollama Cloud."
@@ -6141,6 +6145,14 @@
   "directOpenRouterBaseUrlDescription": "Connect with an OpenRouter API key.",
   "@directOpenRouterBaseUrlDescription": {
     "description": "Help text shown below the OpenRouter direct connection base URL."
+  },
+  "directAimlApiUrlInvalid": "Use AI/ML API’s HTTPS /v1 root (api.aimlapi.com).",
+  "@directAimlApiUrlInvalid": {
+    "description": "Validation error shown when an AI/ML API direct connection does not use its API root."
+  },
+  "directAimlApiBaseUrlDescription": "Connect with an AI/ML API key.",
+  "@directAimlApiBaseUrlDescription": {
+    "description": "Help text shown below the AI/ML API direct connection base URL."
   },
   "directOpenRouterChatCompletionsDescription": "Chat Completions is used for native web search, image generation, PDF parsing, and reusable PDF annotations.",
   "@directOpenRouterChatCompletionsDescription": {

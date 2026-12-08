@@ -49,6 +49,8 @@ use crate::views::words;
 
 /// OpenRouter's API root, which its connections must use.
 pub const OPEN_ROUTER_URL: &str = "https://openrouter.ai/api/v1";
+/// AI/ML API's API root, which its connections must use.
+pub const AIML_API_URL: &str = "https://api.aimlapi.com/v1";
 /// Where Ollama listens on this Mac.
 pub const LOCAL_OLLAMA_URL: &str = "http://localhost:11434";
 
@@ -81,22 +83,46 @@ pub fn is_open_router_url(value: &str) -> bool {
         && matches!(url.path(), "/api/v1" | "/api/v1/")
 }
 
+/// AI/ML API's API root (the core's `isAimlApiBaseUrl`): the address the
+/// core tells AI/ML API apart by, so an AI/ML API connection saves only with
+/// it.
+pub fn is_aiml_api_url(value: &str) -> bool {
+    let Ok(url) = url::Url::parse(value.trim()) else {
+        return false;
+    };
+    url.scheme() == "https"
+        && url.host_str() == Some("api.aimlapi.com")
+        && url.port().is_none_or(|p| p == 443)
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.query().is_none()
+        && url.fragment().is_none()
+        && matches!(url.path(), "/v1" | "/v1/")
+}
+
 /// The provider choice, as mobile's: OpenRouter is an OpenAI-compatible
 /// server the core tells apart by its address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Preset {
     OpenAi,
     OpenRouter,
+    AimlApi,
     Ollama,
 }
 
 impl Preset {
-    pub const ALL: [Preset; 3] = [Preset::OpenAi, Preset::OpenRouter, Preset::Ollama];
+    pub const ALL: [Preset; 4] = [
+        Preset::OpenAi,
+        Preset::OpenRouter,
+        Preset::AimlApi,
+        Preset::Ollama,
+    ];
 
     pub fn value(self) -> &'static str {
         match self {
             Preset::OpenAi => "openai",
             Preset::OpenRouter => "openrouter",
+            Preset::AimlApi => "aimlapi",
             Preset::Ollama => "ollama",
         }
     }
@@ -116,6 +142,7 @@ impl Preset {
         match self {
             Preset::OpenAi => l10n.desktop_open_ai_compatible(),
             Preset::OpenRouter => l10n.open_router_provider_name(),
+            Preset::AimlApi => l10n.aiml_api_provider_name(),
             Preset::Ollama => l10n.ollama(),
         }
     }
@@ -126,6 +153,7 @@ impl Preset {
         match self {
             Preset::OpenAi => None,
             Preset::OpenRouter => Some(OPEN_ROUTER_URL),
+            Preset::AimlApi => Some(AIML_API_URL),
             Preset::Ollama => Some(LOCAL_OLLAMA_URL),
         }
     }
@@ -134,6 +162,7 @@ impl Preset {
         match summary.kind {
             DirectKind::Ollama => Preset::Ollama,
             _ if summary.open_router => Preset::OpenRouter,
+            _ if is_aiml_api_url(&summary.base_url) => Preset::AimlApi,
             _ => Preset::OpenAi,
         }
     }
@@ -444,6 +473,7 @@ impl DirectView {
             match preset {
                 Preset::OpenAi => "https://api.openai.com/v1",
                 Preset::OpenRouter => OPEN_ROUTER_URL,
+                Preset::AimlApi => AIML_API_URL,
                 Preset::Ollama => LOCAL_OLLAMA_URL,
             },
             cx,
@@ -590,6 +620,9 @@ impl DirectView {
                 l10n.desktop_direct_open_router_url(),
                 cx,
             );
+        }
+        if self.preset == Preset::AimlApi && !is_aiml_api_url(&base_url) {
+            return fail(self, Invalid::Url, l10n.direct_aiml_api_url_invalid(), cx);
         }
         let key = forms::raw(&self.api_key, cx).trim().to_string();
         let saved_key = self.editing.as_ref().is_some_and(|c| c.has_api_key);
@@ -941,6 +974,7 @@ impl DirectView {
         let url_help: SharedString = match self.preset {
             Preset::OpenAi => l10n.direct_base_url_description(),
             Preset::OpenRouter => l10n.direct_open_router_base_url_description(),
+            Preset::AimlApi => l10n.direct_aiml_api_base_url_description(),
             Preset::Ollama => l10n.desktop_direct_ollama_url_help(),
         }
         .into();
@@ -1750,6 +1784,27 @@ mod tests {
         assert_eq!(Preset::from_value("azure"), None);
         for a in [Auth::Bearer, Auth::ApiKeyHeader, Auth::None] {
             assert_eq!(Auth::from_value(a.value()), Some(a));
+        }
+    }
+
+    #[test]
+    fn aiml_api_preset_uses_only_its_exact_api_root() {
+        assert_eq!(Preset::from_value("aimlapi"), Some(Preset::AimlApi));
+        assert_eq!(Preset::AimlApi.kind(), DirectKind::Openai);
+        assert_eq!(Preset::AimlApi.default_url(), Some(AIML_API_URL));
+        assert!(is_aiml_api_url(AIML_API_URL));
+        assert!(is_aiml_api_url("https://api.aimlapi.com/v1/"));
+        for url in [
+            "http://api.aimlapi.com/v1",
+            "https://aimlapi.com/v1",
+            "https://api.aimlapi.com.example/v1",
+            "https://evil.example/api.aimlapi.com/v1",
+            "https://user:pass@api.aimlapi.com/v1",
+            "https://api.aimlapi.com:8443/v1",
+            "https://api.aimlapi.com/v1?x=1",
+            "https://api.aimlapi.com/v1/extra",
+        ] {
+            assert!(!is_aiml_api_url(url), "{url}");
         }
     }
 }

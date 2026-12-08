@@ -34,6 +34,12 @@ const List<String> kApplePccReasoningEfforts = <String>[
 /// Canonical first-party OpenRouter API root.
 const String kOpenRouterApiBaseUrl = 'https://openrouter.ai/api/v1';
 
+/// Canonical AI/ML API root (OpenAI-compatible).
+const String kAimlApiBaseUrl = 'https://api.aimlapi.com/v1';
+
+/// Endpoint type AI/ML API's catalog uses for Chat Completions models.
+const String kAimlApiChatCompletionsModelType = 'openai/chat-completions';
+
 /// OpenAI-family completion protocol selected for one connection profile.
 ///
 /// This remains profile data rather than a separate adapter key so OpenAI,
@@ -189,6 +195,12 @@ final class DirectConnectionProfile {
   bool get isOpenRouter =>
       adapterKey == kOpenAiCompatibleAdapterKey &&
       isOpenRouterApiBaseUrl(baseUrl);
+
+  /// AI/ML API shares the OpenAI-compatible adapter. Like OpenRouter, the
+  /// preset is recognized only by its exact HTTPS API root, so a look-alike
+  /// host never gets AI/ML API-specific catalog handling.
+  bool get isAimlApi =>
+      adapterKey == kOpenAiCompatibleAdapterKey && isAimlApiBaseUrl(baseUrl);
 
   /// The OpenAI platform itself (`api.openai.com` or a regional
   /// `*.api.openai.com` host), as opposed to a compatible server.
@@ -578,6 +590,20 @@ bool isOpenRouterApiBaseUrl(String value) {
     return false;
   }
   return uri.path == '/api/v1' || uri.path == '/api/v1/';
+}
+
+bool isAimlApiBaseUrl(String value) {
+  final uri = Uri.tryParse(value.trim());
+  if (uri == null ||
+      uri.scheme.toLowerCase() != 'https' ||
+      uri.host.toLowerCase() != 'api.aimlapi.com' ||
+      (uri.hasPort && uri.port != 443) ||
+      uri.userInfo.isNotEmpty ||
+      uri.hasQuery ||
+      uri.hasFragment) {
+    return false;
+  }
+  return uri.path == '/v1' || uri.path == '/v1/';
 }
 
 bool isOpenAiPlatformBaseUrl(String value) {
